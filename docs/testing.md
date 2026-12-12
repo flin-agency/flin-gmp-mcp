@@ -32,7 +32,7 @@ Google account has product access or that its API quotas are available.
 
 1. Set Desktop OAuth credentials and enable the required Google APIs.
 2. Start the MCP using the README's stdio client configuration.
-3. Call `health_check`, then `authenticate`. Complete browser consent.
+3. Call `health_check`, then `start_google_login`, open its URL and check `google_login_status`.
 4. Discover each enabled product:
    - Admin: `list_organizations` → `get_organization` → `list_analytics_account_links`.
    - DV360: `list_dv360_partners` → `list_dv360_advertisers` → `list_dv360_campaigns`.

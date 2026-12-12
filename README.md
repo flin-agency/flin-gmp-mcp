@@ -18,8 +18,10 @@ Git checkout are needed; the first launch needs internet access.
    Under **Enabled products**, select the products you use: `admin,dv360,cm360,sa360`.
    Keep **Automatic server updates** enabled. The administrator must enable the
    corresponding Google APIs; your Google account needs access to those products.
-4. **Sign in:** ask Claude to run `connection_status`, then `authenticate`, and
-   complete Google consent in the browser. Data/status tools never open a browser.
+4. **Sign in:** ask Claude to run `connection_status`, then `start_google_login` if needed and show you the
+   `authorization_url`. Open it yourself in the intended browser profile on the same computer
+   and choose the Google account. Check `google_login_status` with the returned `login_id`.
+   No MCP tool opens a browser.
 5. **Test access:** run one matching discovery tool below. This is a small API read,
    not report creation. An empty successful response is possible; check access to
    the intended product/account separately. `connection_status` itself only checks
@@ -107,16 +109,18 @@ the checkout path and OAuth values:
 Restart your MCP client. Then ask it to:
 
 1. Run `health_check`.
-2. Run `authenticate`, finish Google sign-in in the browser, and grant the requested permissions.
+2. Run `start_google_login`, open the returned link on the same computer, and choose the
+   Google account. Then run `google_login_status` with the returned `login_id`.
 3. Discover IDs using `list_organizations`, `list_dv360_partners`,
    `list_cm360_profiles`, or `list_sa360_customers`.
 4. Use those IDs in the corresponding data tools.
 
-`authenticate` waits up to 180 seconds; configure a longer tool timeout in your
-client if necessary. It requires a browser on the computer running the server.
-Data tools never launch a browser; they return `oauth_required` when sign-in is
-needed. Access tokens refresh automatically. Use `authenticate(force=true)` to
-replace a stale login or switch the selected account. No secrets are returned.
+The sign-in tool returns immediately; its link expires in 180 seconds and only works
+in a browser on the computer running the MCP. If it expires, start a new sign-in.
+Data tools return `oauth_required` if sign-in is needed. Access tokens refresh
+automatically. Use `start_google_login` to switch the selected account; the old token
+is replaced only after success. The legacy `authenticate` tool remains a link-returning
+alias. No OAuth token or client secret is returned.
 
 ## Install from PyPI
 
@@ -142,12 +146,12 @@ Environment variables are read from the process. `.env.example` is a reference;
 `.env` files are **not automatically loaded**.
 
 Only enabled products' scopes are requested. Disabled products return a
-configuration error. After adding a product, run `authenticate` again to grant its
+configuration error. After adding a product, run `start_google_login` again to grant its
 scopes. A token created by a different OAuth client is rejected.
 
 ### Multiple accounts and token storage
 
-Pass `account="work"` to `authenticate` and subsequent calls to use a separate
+Pass `account="work"` to `start_google_login` and subsequent calls to use a separate
 Google login. Aliases use lower-case letters, digits, `_` and `-`, start with a
 letter or digit, and have at most 64 characters. Omit `account` for the default
 login; the name `default` is reserved.

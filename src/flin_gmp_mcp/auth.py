@@ -10,6 +10,9 @@ from pathlib import Path
 from typing import Any
 
 from .config import Settings, load_settings, resolve_token_path
+from .manual_login import GoogleLogin
+
+_google_login = GoogleLogin()
 
 
 class AuthenticationError(RuntimeError):
@@ -99,9 +102,9 @@ def _refresh_credentials(credentials: Any) -> None:
     credentials.refresh(partial(Request(), timeout=30))
 
 
-def _run_installed_app_flow(settings: Settings) -> Any:
+def _create_installed_app_flow(settings: Settings) -> Any:
     try:
-        from google_auth_oauthlib.flow import InstalledAppFlow, WSGITimeoutError
+        from google_auth_oauthlib.flow import InstalledAppFlow
     except ImportError as exc:
         raise AuthenticationError(
             "google-auth-oauthlib is not installed. Install project dependencies first."
@@ -116,9 +119,41 @@ def _run_installed_app_flow(settings: Settings) -> Any:
             "redirect_uris": ["http://localhost"],
         }
     }
-    flow = InstalledAppFlow.from_client_config(
+    return InstalledAppFlow.from_client_config(
         client_config, settings.scopes, autogenerate_code_verifier=True
     )
+
+
+def start_google_login(account: str | None = None) -> dict[str, Any]:
+    settings = load_settings()
+    token_path = resolve_token_path(settings=settings, account=account)
+    _ensure_private_token_dir(token_path)
+
+    def persist(credentials: Any) -> None:
+        granted = credentials.granted_scopes or credentials.scopes or []
+        if not set(settings.scopes).issubset(granted):
+            raise AuthenticationRequiredError("Required permissions were not granted.")
+        save_credentials(credentials, token_path)
+
+    return _google_login.start(
+        flow=_create_installed_app_flow(settings),
+        port=settings.oauth_port,
+        account=account.strip() if account is not None else "default",
+        account_key=str(token_path.resolve()).casefold(),
+        store=persist,
+    )
+
+
+def google_login_status(login_id: str) -> dict[str, Any]:
+    return _google_login.status(login_id)
+
+
+def _run_installed_app_flow(settings: Settings) -> Any:
+    # Direct, explicitly interactive Python callers can copy the link from a terminal.
+    # The MCP server only uses the non-blocking start and status entry points above.
+    flow = _create_installed_app_flow(settings)
+    from google_auth_oauthlib.flow import WSGITimeoutError
+
     # The library logs the callback URL (including its authorization code) at INFO.
     logging.getLogger("google_auth_oauthlib.flow").setLevel(logging.WARNING)
     try:
@@ -126,10 +161,10 @@ def _run_installed_app_flow(settings: Settings) -> Any:
             host="127.0.0.1",
             port=settings.oauth_port,
             timeout_seconds=180,
-            open_browser=True,
+            open_browser=False,
             access_type="offline",
             prompt="consent select_account",
-            authorization_prompt_message="",
+            authorization_prompt_message="Open this Google sign-in URL on this computer: {url}",
             success_message=(
                 "Google Marketing Platform authorization complete. You can close this tab and return to your MCP client."
             ),

@@ -191,9 +191,10 @@ def test_oauth_uses_pkce_loopback_timeout_and_no_stdout(settings, monkeypatch, c
     assert auth._run_installed_app_flow(settings) is credentials
     assert factory.call_args.kwargs["autogenerate_code_verifier"] is True
     options = flow.run_local_server.call_args.kwargs
+    assert options["open_browser"] is False
     assert options["host"] == "127.0.0.1"
     assert options["timeout_seconds"] == 180
-    assert options["authorization_prompt_message"] == ""
+    assert options["authorization_prompt_message"].endswith("{url}")
     assert capsys.readouterr().out == ""
     credentials.granted_scopes = ["unrelated"]
     with pytest.raises(auth.AuthenticationRequiredError):

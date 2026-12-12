@@ -141,7 +141,7 @@ def request(
                 if not isinstance(data, dict):
                     raise APIError(502)
     except GoogleAuthError as exc:
-        raise AuthenticationRequiredError("Sign in again with authenticate.") from exc
+        raise AuthenticationRequiredError("Sign in again with start_google_login.") from exc
     finally:
         if credentials.token != before_token:
             save_credentials(credentials, resolve_token_path(settings=settings, account=account))
@@ -153,14 +153,16 @@ def error_message(exc: Exception) -> str:
     from .auth import AuthenticationError
 
     if isinstance(exc, AuthenticationRequiredError):
-        return "oauth_required: Run authenticate for this account, then retry."
+        return (
+            "oauth_required: Run start_google_login for this alias, complete sign-in, then retry."
+        )
     if isinstance(exc, AuthenticationError):
         return "authentication_failed: Check the token file and private storage directory."
     if isinstance(exc, ConfigurationError):
         return "invalid_configuration: Check OAuth credentials, enabled services and account name."
     if isinstance(exc, APIError):
         if exc.status == 401:
-            return "oauth_required: Run authenticate with force=true, then retry."
+            return "oauth_required: Run start_google_login again, then retry."
         if exc.status == 403:
             return "permission_denied: Check product access, enabled APIs, OAuth scopes and quota."
         if exc.status == 404:

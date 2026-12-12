@@ -6,7 +6,7 @@
 3. Enter the Google Cloud **Desktop app** OAuth client ID and client secret supplied by your administrator or password manager.
 4. Keep all four products enabled or choose a comma-separated subset of
    `admin,dv360,cm360,sa360`. Enable those APIs and grant product access in Google.
-5. Run `connection_status`, then `authenticate`, and complete sign-in in your browser.
+5. Run `connection_status`, then `start_google_login`. Open its URL yourself in a browser on the same computer, then use `google_login_status`.
 6. Test the enabled product using the small discovery read listed in the README.
 
 The bundle supports macOS and uses Python 3.12 through uv. It includes the reviewed server
