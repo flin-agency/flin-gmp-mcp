@@ -41,7 +41,7 @@
   "name": "flin-gmp-mcp",
   "display_name": "flin Google Marketing Platform",
   "description": "Read Google Marketing Platform organizations, DV360 campaigns, CM360 reports and SA360 performance.",
-  "long_description": "Connect Google Marketing Platform, Display & Video 360, Campaign Manager 360 and Search Ads 360 to Claude Desktop. Requires your own Google Desktop OAuth client and product access. Run authenticate for browser sign-in. Credentials stay on your computer. Google scopes may allow writes; this server exposes reads plus DV360 report creation and execution. Campaign settings cannot be changed. GA4 reporting is provided by flin-ga4-mcp.",
+  "long_description": "Connect Google Marketing Platform, Display & Video 360, Campaign Manager 360 and Search Ads 360 to Claude Desktop. Requires your own Google Desktop OAuth client and product access. Run start_google_login for an account-selection link, then google_login_status. Credentials stay on your computer. Google scopes may allow writes; this server exposes reads plus DV360 report creation and execution. Campaign settings cannot be changed. GA4 reporting is provided by flin-ga4-mcp.",
   "repository": {
     "type": "git",
     "url": "https://github.com/flin-agency/flin-gmp-mcp.git"
@@ -91,6 +91,14 @@
   },
   "tools": [
     {
+      "name": "start_google_login",
+      "description": "Return a short-lived Google account selection link. No browser opens automatically."
+    },
+    {
+      "name": "google_login_status",
+      "description": "Check whether manual Google sign-in has completed."
+    },
+    {
       "name": "connection_status",
       "description": "Check local setup, server version and update fallback; no Google request or browser."
     },
@@ -100,7 +108,7 @@
     },
     {
       "name": "authenticate",
-      "description": "Sign in via the local browser and store credentials privately; never returns tokens."
+      "description": "Return a Google OAuth link without opening a browser; compatibility alias."
     },
     {
       "name": "list_organizations",

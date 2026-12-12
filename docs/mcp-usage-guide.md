@@ -1,12 +1,14 @@
 # Tool reference
 
-All data tools accept optional `account`. Call `authenticate` once before reading data.
+All data tools accept optional `account`. If not already connected, call `start_google_login`, open its URL on the MCP host and check `google_login_status` before reading data.
 
 | Tool | Purpose |
 | --- | --- |
 | `connection_status` | Local configuration, actual server version and update source; no live access check. |
 | `health_check` | Check local configuration and token status. No Google request or browser launch. |
-| `authenticate` | Sign in via the local browser and store credentials privately; never returns tokens. |
+| `start_google_login` | Get a short-lived, manually opened Google OAuth link. |
+| `google_login_status` | Check the login result without returning any URL or token. |
+| `authenticate` | Compatibility alias for `start_google_login`. |
 | `list_organizations` | List accessible GMP organizations (one page, max 1000); not Google Cloud organizations. |
 | `get_organization` | Get a GMP organization by ID or organizations/{id} from list_organizations. |
 | `list_analytics_account_links` | List Analytics accounts linked to a GMP organization; no GA4 performance data. |
@@ -41,7 +43,7 @@ All data tools accept optional `account`. Call `authenticate` once before readin
 ## Example calls
 
 ```json
-{"tool": "authenticate", "arguments": {"account": "work"}}
+{"tool": "start_google_login", "arguments": {"account": "work"}}
 ```
 
 ```json

@@ -20,7 +20,7 @@ def isolated_status(monkeypatch, tmp_path):
     monkeypatch.setenv("GOOGLE_GMP_TOKEN_DIR", str(tmp_path / "tokens"))
     for module, name in (
         (server, "request"),
-        (server, "get_credentials"),
+        (server, "_start_google_login"),
         (auth, "_refresh_credentials"),
         (auth, "_run_installed_app_flow"),
     ):
